@@ -6,9 +6,11 @@
 2. **Dene:** Bir öğrenci tahtada deneyi yapar, gözlemler işaretlenir.
 3. **Konuş:** Sınıfın tahmini sonuçla karşılaştırılır; tartışma soruları ve gerçekten yapılacak bir etkinlik gelir.
 
-## Açmak
+## Aç
 
-`index.html` dosyasına çift tıklamak yeterli. Kurulum, internet ve üyelik gerekmez. Tahminler kaydedilmez, hiçbir yere gönderilmez.
+**[gulnur20.github.io/deney-masasi](https://gulnur20.github.io/deney-masasi/)**: akıllı tahtada, bilgisayarda, tablette ve telefonda çalışır.
+
+İnternetsiz kullanmak için dosyaları indirip `index.html` dosyasına çift tıklamak yeterli. Kurulum ve üyelik gerekmez. Tahminler kaydedilmez, hiçbir yere gönderilmez.
 
 ## Deneyler
 
