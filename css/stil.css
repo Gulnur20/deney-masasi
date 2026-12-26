@@ -43,6 +43,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ust{display:flex;align-items:center;gap:1rem;padding:.6rem clamp(.8rem,2vw,2rem);background:var(--renk);color:#fff}
 .ust h1{font-size:1.5rem;line-height:1.15;margin-right:auto}
 .ust h1 small{font-size:1rem;font-weight:400;white-space:nowrap}
+.geri{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border-radius:50%;background:#fff;color:var(--renk);transition:transform .15s}
+.geri:hover{transform:scale(1.06)}
+.geri svg{width:1.6rem}
 .logo{display:flex;align-items:center;gap:.6rem;flex:none;min-height:3rem;padding:.3rem 1rem .3rem .3rem;border-radius:.9rem;background:#fff;color:var(--murekkep);font-weight:700;text-decoration:none;transition:transform .15s}
 .logo:hover{transform:scale(1.04)}
 .logo img{display:block;width:2.6rem;height:2.6rem}
@@ -124,6 +127,6 @@ input[type=range]{flex:1;min-width:0;height:3rem;margin:0;accent-color:var(--ana
   .yazi{font-size:1.2rem}
   .saksilar{grid-template-columns:1fr;gap:.9rem}
 }
-@media (max-width:600px){.logo{padding:.3rem}.logo span{display:none}}
+@media (max-width:600px){.ust{gap:.7rem}.logo{padding:.3rem}.logo span{display:none}}
 @media (max-width:480px){.surgu{flex-wrap:wrap;justify-content:space-between}.surgu input{order:3;flex:1 0 100%}}
-@media (prefers-reduced-motion:reduce){.kart,.logo{transition:none}}
+@media (prefers-reduced-motion:reduce){.kart,.logo,.geri{transition:none}}

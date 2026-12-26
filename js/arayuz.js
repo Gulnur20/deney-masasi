@@ -7,6 +7,7 @@
   const gordu = d => gorulen[d.id] ??= new Set();
   let masa = null;
 
+  const GERI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const LOGO = '<img src="simge.svg" alt="" width="64" height="64">';
   const SES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const TIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 5 5L20 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -32,7 +33,9 @@
       <details class="ogretmen"><summary>Öğretmenler için: nasıl kullanılır?</summary><ol><li><b>Tahmin et:</b> Soruyu okuyun. Çocuklar tahminini ve nedenini söylesin.</li><li><b>Dene:</b> Bir öğrenci tahtaya kalkıp deneyi yapsın. Sağdaki gözlemler yapıldıkça işaretlenir.</li><li><b>Konuş:</b> Tahminlerle sonucu karşılaştırın, soruları tartışın.</li></ol><p>Hiçbir bilgi kaydedilmez ve gönderilmez. Konular Türkiye Yüzyılı Maarif Modeli Hayat Bilgisi ve Fen Bilimleri programlarından seçildi; bu site Bakanlığın resmî bir yayını değildir.</p></details>`;
   }
 
-  const ust = (d, adim) => `<header class="ust s${d.sinif}"><a class="logo" href="#/" aria-label="Ana ekran" title="Ana ekran">${LOGO}<span>Ana ekran</span></a><h1 tabindex="-1">${d.ad} <small>${d.sinif}. sınıf</small></h1><nav aria-label="Adımlar">${ADIM.map(([a, y], i) => `<a href="#/${d.id}${a ? `/${a}` : ''}" ${a === adim ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${y}</span></a>`).join('')}</nav></header>`;
+  // Ok bir önceki adıma, ilk adımda ana ekrana götürür; logo hep ana ekrana.
+  const onceki = (d, adim) => (adim === 'sonuc' ? `#/${d.id}/deney` : adim === 'deney' ? `#/${d.id}` : '#/');
+  const ust = (d, adim) => `<header class="ust s${d.sinif}"><a class="geri" href="${onceki(d, adim)}" aria-label="Bir adım geri" title="Bir adım geri">${GERI}</a><a class="logo" href="#/" aria-label="Ana ekran" title="Ana ekran">${LOGO}<span>Ana ekran</span></a><h1 tabindex="-1">${d.ad} <small>${d.sinif}. sınıf</small></h1><nav aria-label="Adımlar">${ADIM.map(([a, y], i) => `<a href="#/${d.id}${a ? `/${a}` : ''}" ${a === adim ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${y}</span></a>`).join('')}</nav></header>`;
 
   function soruCiz(d) {
     ekran.innerHTML = `${ust(d, '')}<div class="soru"><h2>${d.soru} ${dinle(`${d.soru} ${d.secenekler.join('. ')}`)}</h2><p class="yonerge">Sence hangisi? Neden öyle düşünüyorsun?</p>
