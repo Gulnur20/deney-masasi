@@ -10,7 +10,7 @@
     id: 'devre', sinif: 4, ders: 'Fen Bilimleri', ad: 'Ampulü Yak',
     kapak: '<path fill="#d9e6ef" d="M0 0h120v80H0z"/><path d="M30 62h60V26H72M48 26H30v36" fill="none" stroke="#c92a2e" stroke-width="5"/><circle cx="60" cy="22" r="19" fill="#ffd23f"/><path d="M53 30h14v10H53z" fill="#8b99a3"/><path d="M42 54h30v16H42z" fill="#2b2f33"/><path d="M62 54h10v16H62z" fill="#d98e32"/>',
     soru: 'Ampul ne zaman yanar?', secenekler: ['Pilin bir ucuna tek kablo değince', 'Pilden çıkıp pile dönen yol kesiksiz olunca', 'Ampul pilin yanında durunca'], dogru: 1,
-    gorev: 'Parçaları yerine tak, ampulü yak!',
+    gorev: 'Parçaları yerine sürükle ya da üstüne dokun. Ampulü yak!',
     gozlemler: [['tak', 'Dört parçayı boş yerlere tak.'], ['yak', 'Anahtara dokun, ampulü yak.'], ['kes', 'Ampul yanarken bir parçayı çıkar. Ne oldu?']],
     sonuc: 'Ampulün yanması için elektriğin yolu kesiksiz olmalıdır: pilden çıkar, ampulden geçer, pile döner. Yol bir yerden kesilirse ampul söner.',
     konus: ['Ampul yanmıyorsa nereleri kontrol ederiz?', 'Anahtar kapanınca ampul yandı. Peki anahtar aslında ne yapıyor?', 'Anahtar olmasaydı ne olurdu?'],
@@ -43,22 +43,26 @@
         if (yaniyor) { m.gor('yak'); m.soyle('Ampul yandı! Elektrik pilden çıkıp ampulden geçiyor ve pile dönüyor.'); return; }
         if (once && takili.size < 4) { m.gor('kes'); m.soyle('Yol kesildi, ampul söndü!'); return; }
         const eksik = Object.keys(PARCA).filter(x => !takili.has(x)).map(x => PARCA[x].ad.toLocaleLowerCase('tr'));
-        m.soyle(soz || (!eksik.length ? 'Bütün parçalar yerinde ama anahtar açık: yol orada kesik. Anahtara dokun.' : eksik.length === 4 ? 'Bir parçayı tut, boş yerine sürükle.' : `Yol hâlâ kesik. Eksik: ${eksik.join(', ')}.`));
+        m.soyle(soz || (!eksik.length ? 'Bütün parçalar yerinde ama anahtar açık: yol orada kesik. Anahtara dokun.' : eksik.length === 4 ? 'Bir parçayı boş yerine sürükle ya da parçaya dokun.' : `Yol hâlâ kesik. Eksik: ${eksik.join(', ')}.`));
       }
+      const yerGoster = (ad, x) => { const r = m.sec(`.bos[data-k="${ad}"] rect`); r.setAttribute('fill', x ? '#ffe88a' : 'none'); r.setAttribute('stroke', x ? '#c92a2e' : '#8ba2b0'); };
       const cevir = () => { if (takili.has('anahtar')) { kapali = !kapali; durum(); } };
       const eve = ad => { takili.delete(ad); m.koy(el(ad), ...PARCA[ad].ev); if (ad === 'anahtar') kapali = false; };
       for (const [ad, p] of Object.entries(PARCA)) {
         const e = el(ad);
         m.koy(e, ...p.ev);
         m.surukle(e, {
+          basla() { if (!takili.has(ad)) yerGoster(ad, true); },
           tasi(x, y) { m.koy(e, x, y); if (takili.has(ad) && Math.hypot(x - p.yer[0], y - p.yer[1]) > 45) { takili.delete(ad); durum(); } },
           birak(dokunus) {
-            const { x, y } = e.konum, yakin = Object.entries(PARCA).find(([, q]) => Math.hypot(q.yer[0] - x, q.yer[1] - y) < 100);
-            if (yakin?.[0] === ad) {
-              const yeni = !takili.has(ad);
-              takili.add(ad); m.koy(e, ...p.yer);
-              if (ad === 'anahtar' && dokunus && !yeni) cevir(); else durum();
-            } else { eve(ad); durum(yakin && `Burası ${PARCA[yakin[0]].ad.toLocaleLowerCase('tr')} yeri. ${p.ad} için başka boşluk var.`); }
+            yerGoster(ad, false);
+            // Dokununca tepsideki parça yerine gider, takılı parça tepsiye döner; anahtar açılıp kapanır.
+            if (dokunus) {
+              if (!takili.has(ad)) { takili.add(ad); m.koy(e, ...p.yer); durum(); } else if (ad === 'anahtar') { m.koy(e, ...p.yer); cevir(); } else { eve(ad); durum(); }
+              return;
+            }
+            const { x, y } = e.konum, yakin = Object.entries(PARCA).find(([, q]) => Math.hypot(q.yer[0] - x, q.yer[1] - y) < 125);
+            if (yakin?.[0] === ad) { takili.add(ad); m.koy(e, ...p.yer); durum(); } else { eve(ad); durum(yakin && `Burası ${PARCA[yakin[0]].ad.toLocaleLowerCase('tr')} yeri. ${p.ad} için başka boşluk var.`); }
           },
         });
       }

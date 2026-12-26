@@ -15,7 +15,7 @@
     id: 'miknatis', sinif: 4, ders: 'Fen Bilimleri', ad: 'Mıknatıs Neyi Çeker?',
     kapak: '<path fill="#f4e3c3" d="M0 0h120v80H0z"/><g transform="rotate(-14 60 40)"><path d="M14 28h36v24H14z" fill="#d8262c"/><path d="M50 28h36v24H50z" fill="#2563b8"/></g><path d="M92 20l16 8M94 34l18 2M88 50l16 10" stroke="#737d85" stroke-width="5" stroke-linecap="round"/>',
     soru: 'Mıknatıs hangilerini çeker?', secenekler: ['Her şeyi', 'Bütün metalleri', 'Demir gibi bazı metalleri'], dogru: 2,
-    gorev: 'Mıknatısı eşyalara yaklaştır.',
+    gorev: 'Mıknatısı eşyalara yaklaştır. Eşyaları da tutup taşıyabilirsin.',
     gozlemler: [['ceken', 'Mıknatısın çektiği üç eşyayı bul.'], ['cekmeyen', 'Çekilmeyen iki metal bul.'], ['zit', '“İki mıknatıs”a geç. Farklı kutupları yaklaştır.'], ['ayni', 'Birini ters çevir, aynı kutupları yaklaştır.']],
     sonuc: 'Mıknatıs bütün metalleri değil, demir ve çelik gibi bazılarını çeker. Aynı kutuplar birbirini iter, farklı kutuplar birbirini çeker.',
     konus: ['Alüminyum ve bakır da metal. Mıknatıs onları neden çekmedi?', 'Evde nerelerde mıknatıs var?', 'Kutuları karışmış iğne ve plastik düğmeleri nasıl ayırırsın?'],
@@ -30,16 +30,27 @@
       let adim = null;
       function esyaKur() {
         m.ciz(`<path fill="#f4e3c3" d="M0 0h1000v560H0z"/><path d="M0 140h1000M0 290h1000M0 440h1000" stroke="#e6cfa6" stroke-width="3"/>
-          <g>${ESYA.map(([ad, , , c], i) => `<g class="esya" data-i="${i}"><g class="sekil">${c}</g><text class="ad" y="50" font-size="22" text-anchor="middle">${ad}</text><g class="im" transform="translate(0 -46)"></g></g>`).join('')}</g><g>${cubuk('m1', true)}</g>`, 'Masadaki eşyalar ve bir mıknatıs');
+          <g>${ESYA.map(([ad, , , c], i) => `<g class="esya" data-i="${i}" aria-label="${ad}"><rect x="-75" y="-45" width="150" height="105" fill="transparent"/><g class="sekil">${c}</g><text class="ad" y="50" font-size="22" text-anchor="middle">${ad}</text><g class="im" transform="translate(0 -46)"></g></g>`).join('')}</g><g>${cubuk('m1', true)}</g>`, 'Masadaki eşyalar ve bir mıknatıs');
         const esyalar = [...m.svg.querySelectorAll('.esya')].map((el, i) => {
-          const e = { el, i, cek: ESYA[i][1], x: 170 + (i % 4) * 220, y: 100 + Math.floor(i / 4) * 170, kutup: 0, denendi: false };
-          m.koy(el, e.x, e.y); return e;
+          const e = { el, i, cek: ESYA[i][1], x: 170 + (i % 4) * 220, y: 100 + Math.floor(i / 4) * 170, kutup: 0, denendi: false, elde: null };
+          m.koy(el, e.x, e.y);
+          m.surukle(el, {
+            // Yapışmış eşya tutulursa mıknatısla birlikte gelir.
+            basla: () => { e.elde = e.kutup ? 'miknatis' : 'esya'; },
+            tasi(x, y, n) {
+              const ne = n ? e.elde : e.kutup ? 'miknatis' : 'esya';
+              if (ne === 'miknatis') mkKoy(x - e.kutup * (100 + e.pay[0]), y - e.pay[1]);
+              else if (ne === 'esya') { e.x = D.kis(x, 70, 930); e.y = D.kis(y, 50, 500); m.koy(el, e.x, e.y); }
+            },
+            birak: () => { e.elde = null; },
+          });
+          return e;
         });
-        const mk = m.sec('#m1'); let sira = [0, 0];
+        const mk = m.sec('#m1'), mkKoy = (x, y) => m.koy(mk, D.kis(x, 100, 900), D.kis(y, 40, 520)); let sira = [0, 0];
         mk.setAttribute('aria-label', 'Mıknatıs');
         m.koy(mk, 500, 470);
-        m.surukle(mk, { tasi: (x, y) => m.koy(mk, D.kis(x, 100, 900), D.kis(y, 40, 520)) });
-        m.soyle('Mıknatısı tut ve bir eşyaya yaklaştır.');
+        m.surukle(mk, { tasi: mkKoy });
+        m.soyle('Mıknatısı ya da bir eşyayı tut, birbirine yaklaştır.');
         const isaret = (e, ok) => {
           e.denendi = true;
           e.el.querySelector('.im').innerHTML = ok ? '' : '<circle r="15" fill="#48647a"/><path d="M-6-6 6 6M6-6-6 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
@@ -54,7 +65,8 @@
             const kutup = e.x < x ? -1 : 1, hx = x + kutup * 100, u = Math.hypot(hx - e.x, y - e.y);
             // Mıknatısın gövdesine olan uzaklık: çekilmeyen eşya da ancak değince denenmiş sayılır.
             const gx = Math.max(0, Math.abs(e.x - x) - 100), gy = Math.max(0, Math.abs(e.y - y) - 32), govde = Math.hypot(gx, gy);
-            if (e.cek && u < 150) {
+            if (e.cek && u < (e.elde ? 100 : 150)) {
+              e.elde = null; // Mıknatıs eşyayı elden çeker.
               const git = Math.min(u, (60 + 26000 / Math.max(u, 25)) * dt);
               if (u - git < 26) {
                 const j = sira[kutup < 0 ? 0 : 1]++;
@@ -70,27 +82,29 @@
         m.ciz(`<path fill="#f4e3c3" d="M0 0h1000v560H0z"/><path d="M60 330h880" stroke="#d9bd8c" stroke-width="10" stroke-linecap="round"/><g id="oklar" stroke="#10324a" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><text id="durum" x="500" y="130" font-size="46" font-weight="700" text-anchor="middle"></text><g>${cubuk('m1', false)}</g><g>${cubuk('m2', false)}</g>`, 'Karşı karşıya iki mıknatıs');
         const a = m.sec('#m1'), b = m.sec('#m2'), ic = b.querySelector('.ic');
         // Soldakinin sağ ucu N. ters: sağdakinin sol ucu da N mi?
-        let ters = false, bx = 760, hiz = 0;
+        let ters = false, hiz = 0, elde = 'a';
+        const yer = { a: 200, b: 760 };
         const kur2 = () => { ic.setAttribute('transform', ''); ic.innerHTML = cubuk('x', ters).match(/<g class="ic">([\s\S]*)<\/g><\/g>$/)[1]; };
         kur2();
         a.setAttribute('aria-label', 'Soldaki mıknatıs');
-        m.koy(a, 200, 290);
-        m.surukle(a, { tasi: x => m.koy(a, D.kis(x, 110, 660), 290) });
+        b.setAttribute('aria-label', 'Sağdaki mıknatıs');
+        m.koy(a, yer.a, 290); m.koy(b, yer.b, 290);
+        // Son tutulan mıknatıs elde sayılır, öbürü serbestçe kayar.
+        const tut = (ad, x) => { if (elde !== ad) { elde = ad; hiz = 0; } if (x !== undefined) yer[ad] = ad === 'a' ? D.kis(x, 110, 660) : D.kis(x, 340, 890); };
+        m.surukle(a, { basla: () => tut('a'), tasi: x => tut('a', x) });
+        m.surukle(b, { basla: () => tut('b'), tasi: x => tut('b', x) });
         dugme('cevir').onclick = () => { ters = !ters; kur2(); m.soyle(ters ? 'Şimdi karşılıklı uçlar aynı: N ile N.' : 'Şimdi karşılıklı uçlar farklı: N ile S.'); };
-        m.soyle('Soldaki mıknatısı sağdakine yaklaştır.');
+        m.soyle('Mıknatıslardan birini tut, öbürüne yaklaştır.');
         adim = dt => {
-          const ax = a.konum.x, ara = bx - ax - 200;
+          const ara = yer.b - yer.a - 200, [serbest, yon, duvar] = elde === 'a' ? ['b', 1, 890] : ['a', -1, 110];
           const guc = ara < 170 ? (ters ? 1 : -1) * Math.min(5200, 9e6 / Math.max(ara, 12) ** 2 + 260) : 0;
           hiz = (hiz + guc * dt) * Math.exp(-(guc ? 2 : 6) * dt);
-          bx += hiz * dt;
-          if (bx > 890) { bx = 890; hiz = 0; }
-          if (bx < ax + 200) { bx = ax + 200; hiz = 0; }
-          // Yapışıkken soldakiyle birlikte gelir.
-          if (!ters && ara < 14) { bx = ax + 200; hiz = 0; }
-          // İterken soldaki, aradaki boşluğu tamamen kapatamaz.
-          if (ters && bx - ax - 200 < 30 && bx >= 890) m.koy(a, bx - 230, 290);
-          m.koy(b, bx, 290);
-          const g = bx - ax - 200, etki = g < 170;
+          yer[serbest] += yon * hiz * dt;
+          if (yon * (yer[serbest] - duvar) > 0) { yer[serbest] = duvar; hiz = 0; }
+          // Yapışıkken eldekiyle birlikte gelir.
+          if (yer.b - yer.a < 200 || (!ters && ara < 14)) { yer[serbest] = yer[elde] + yon * 200; hiz = 0; }
+          m.koy(a, yer.a, 290); m.koy(b, yer.b, 290);
+          const ax = yer.a, bx = yer.b, g = bx - ax - 200, etki = g < 170;
           m.sec('#durum').textContent = !etki ? '' : ters ? 'İtiyor!' : 'Çekiyor!';
           m.sec('#oklar').innerHTML = !etki ? '' : ters ? `<path d="M${ax + 80} 200h-80m22-20-22 20 22 20M${bx - 80} 200h80m-22-20 22 20-22 20"/>` : `<path d="M${ax} 200h70m-22-20 22 20-22 20M${bx} 200h-70m22-20-22 20 22 20"/>`;
           if (etki && ters) { m.gor('ayni'); m.soyle('N ile N: aynı kutuplar birbirini itiyor.'); }

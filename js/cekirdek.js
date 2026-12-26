@@ -39,25 +39,27 @@
         el.classList.add('tut');
         el.setAttribute('tabindex', '0');
         el.setAttribute('role', 'button');
+        // Telefonda parmak hareketi sayfayı kaydırmasın: touch-action SVG parçalarında tek başına yetmiyor.
+        el.addEventListener('touchstart', e => { if (!el.dataset.kilit) e.preventDefault(); }, { passive: false });
         el.addEventListener('pointerdown', e => {
           if (tut || el.dataset.kilit) return;
           e.preventDefault();
-          if (one) el.parentNode.appendChild(el);
+          if (one && el.nextSibling) el.parentNode.appendChild(el);
           el.setPointerCapture(e.pointerId);
           const n = m.nokta(e);
-          tut = { id: e.pointerId, dx: el.konum.x - n.x, dy: el.konum.y - n.y, bas: n, yol: 0 };
+          tut = { id: e.pointerId, dx: el.konum.x - n.x, dy: el.konum.y - n.y, x: e.clientX, y: e.clientY, yol: 0 };
           el.classList.add('tutuluyor');
           basla?.(n);
         });
         el.addEventListener('pointermove', e => {
           if (tut?.id !== e.pointerId) return;
           const n = m.nokta(e);
-          tut.yol = Math.max(tut.yol, Math.hypot(n.x - tut.bas.x, n.y - tut.bas.y));
+          tut.yol = Math.max(tut.yol, Math.hypot(e.clientX - tut.x, e.clientY - tut.y));
           tasi?.(D.kis(n.x + tut.dx, 0, 1000), D.kis(n.y + tut.dy, 0, 560), n);
         });
         const son = e => {
           if (tut?.id !== e.pointerId) return;
-          const dokunus = tut.yol < 8;
+          const dokunus = tut.yol < 10; // ekran pikseli
           tut = null;
           el.classList.remove('tutuluyor');
           birak?.(dokunus);
