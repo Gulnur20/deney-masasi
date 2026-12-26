@@ -2,15 +2,15 @@
 
 İlkokul 1-4. sınıflarda akıllı tahtada, bütün sınıfla birlikte yapılan dokuz kısa deney.
 
-1. **Tahmin et:** Soru okunur, her seçenek için parmak kaldıranlar sayılıp girilir.
+1. **Tahmin et:** Soru okunur, çocuklar tahminini ve nedenini söyler.
 2. **Dene:** Bir öğrenci tahtada deneyi yapar, gözlemler işaretlenir.
-3. **Konuş:** Sınıfın tahmini sonuçla karşılaştırılır; tartışma soruları ve gerçekten yapılacak bir etkinlik gelir.
+3. **Konuş:** Tahminler sonuçla karşılaştırılır; tartışma soruları ve gerçekten yapılacak bir etkinlik gelir.
 
 ## Aç
 
 **[gulnur20.github.io/deney-masasi](https://gulnur20.github.io/deney-masasi/)**: akıllı tahtada, bilgisayarda, tablette ve telefonda çalışır.
 
-İnternetsiz kullanmak için dosyaları indirip `index.html` dosyasına çift tıklamak yeterli. Kurulum ve üyelik gerekmez. Tahminler kaydedilmez, hiçbir yere gönderilmez.
+İnternetsiz kullanmak için dosyaları indirip `index.html` dosyasına çift tıklamak yeterli. Kurulum ve üyelik gerekmez. Hiçbir bilgi kaydedilmez ve gönderilmez.
 
 ## Deneyler
 
